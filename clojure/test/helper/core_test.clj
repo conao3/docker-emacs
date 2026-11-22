@@ -1,7 +1,8 @@
 (ns helper.core-test
-  (:require [clojure.test :refer :all]
-            [helper.core :refer :all]))
+  (:require [clojure.test :refer [deftest is]]
+            [helper.core :refer [validate-args]]))
 
-(deftest a-test
-  (testing "FIXME, I fail."
-    (is (= 0 1))))
+(deftest validates-image-generation-arguments
+  (let [{:keys [action options]} (validate-args ["gen" "--os" "ubuntu"])]
+    (is (= "gen" action))
+    (is (= "ubuntu" (:os options)))))
