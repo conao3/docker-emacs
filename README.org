@@ -68,7 +68,15 @@ Install Docker on your system. See the [[https://docs.docker.com/get-docker/][of
 docker run -it --rm conao3/emacs
 #+end_src
 
+[[./images/console.png]]
+
+Console mode of =conao3/emacs:ubuntu-std-26.2= running sample code in the default theme.
+
 ** GUI Mode
+
+[[./images/gui.png]]
+
+GUI mode of =conao3/emacs:ubuntu-std-26.2= running sample code in the default theme, with a larger font.
 
 #+begin_src bash
 xhost +local:root  # Note: This has security implications
