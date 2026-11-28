@@ -2,14 +2,15 @@
 #+author: conao3
 #+date: <2018-10-25 Thu>
 
-[[https://github.com/conao3/docker-emacs][https://raw.githubusercontent.com/conao3/files/master/blob/headers/png/docker-emacs.png]]
-[[https://github.com/conao3/docker-emacs/blob/master/LICENSE][https://img.shields.io/github/license/conao3/docker-emacs.svg?style=flat-square]]
-[[https://github.com/conao3/docker-emacs/releases][https://img.shields.io/github/tag/conao3/docker-emacs.svg?style=flat-square]]
-[[https://www.patreon.com/conao3][https://img.shields.io/badge/patreon-become%20a%20patron-orange.svg?logo=patreon&style=flat-square]]
-[[https://twitter.com/conao_3][https://img.shields.io/badge/twitter-@conao__3-blue.svg?logo=twitter&style=flat-square]]
-[[https://join.slack.com/t/conao3-support/shared_invite/enQtNjUzMDMxODcyMjE1LTA4ZGRmOWYwZWE3NmE5NTkyZjk3M2JhYzU2ZmRkMzdiMDdlYTQ0ODMyM2ExOGY0OTkzMzZiMTNmZjJjY2I5NTM][https://img.shields.io/badge/chat-on_slack-blue.svg?logo=slack&style=flat-square]]
+#+html: <p align="center"><img src="docs/assets/banner.png" alt="docker-emacs: Ready-to-use Docker images for running Emacs in console or GUI mode" width="880"></p>
 
-* docker-emacs
+#+html: <p align="center"><strong>Ready-to-use Docker images for running Emacs in console or GUI mode</strong></p>
+
+#+html: <p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/docker-emacs" alt="License"></a> <a href="https://github.com/conao3/docker-emacs/stargazers"><img src="https://img.shields.io/github/stars/conao3/docker-emacs?style=flat" alt="GitHub stars"></a></p>
+
+#+html: <p align="center"><a href="#getting-started">Getting Started</a> | <a href="#contributing">Contributing</a> | <a href="#support">Support</a> | <a href="#license">License</a></p>
+
+#+html: <h1>docker-emacs</h1>
 
 Run Emacs in Docker containers with ease.
 
