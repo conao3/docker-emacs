@@ -91,7 +91,7 @@
 
 (defn- gen-dockerfiles
   "generate dockerfiles"
-  [{:keys [os tags version branch type], :as option}]
+  [{:keys [os version branch type], :as option}]
   ;; (render "Hello, {{name}}!" {:name version})
   (let [readfile  (format "Dockerfile-%s.mustache" os)
         writefile (format "../Dockerfiles/Dockerfile-%s-%s-%s" os type version)]
@@ -136,48 +136,34 @@
           (render-resource "Makefile.mustache" {:data data}))
     (println (format "Wrote Makefile" os version type))))
 
-(defn action-build [{:keys [version os type], :as option}]
-  (let [data          (edn/read-string (slurp "resources/data.edn"))
-        param-os      (if (not (= os "all"))
-                        #{os}
-                        #{"alpine" "ubuntu"})
-        param-version (if (not (= version "all"))
-                        #{version}
-                        #{"26.1" "26.2"
-                          "25.1" "25.2" "25.3"
-                          "24.1" "24.2" "24.3" "24.4" "24.5"
-                          "23.3" "23.4"})
-        param-type    (if (not (= type "all"))
-                        #{type}
-                        #{"min"})]
+(defn select-images [data {:keys [os type version]}]
+  (filter #(and (#{"all" (:os %)} os)
+                (#{"all" (:type %)} type)
+                (#{"all" (:version %)} version))
+          data))
 
-    (println (format "Start build %s" "conao3/emacs:alpine-23.4-min"))
-    (println
-     (:out (sh "docker" "image" "build"
-               "-t" "conao3/emacs:alpine-23.4-min"
-               "-f" "Dockerfiles/Dockerfile-alpine-23.4-min"
-               ".")))
-    (println (format "Complete build %s" "conao3/emacs:alpine-23.4-min"))))
+(defn run-docker [& command]
+  (let [{:keys [exit out err]} (apply sh "docker" command)]
+    (println out)
+    (when-not (zero? exit)
+      (throw (ex-info err {:command command})))))
 
-(defn action-push [{:keys [version os type], :as option}]
-  (let [data          (edn/read-string (slurp "resources/data.edn"))
-        param-os      (if (not (= os "all"))
-                        #{os}
-                        #{"alpine" "ubuntu"})
-        param-version (if (not (= version "all"))
-                        #{version}
-                        #{"26.1" "26.2"
-                          "25.1" "25.2" "25.3"
-                          "24.1" "24.2" "24.3" "24.4" "24.5"
-                          "23.3" "23.4"})
-        param-type    (if (not (= type "all"))
-                        #{type}
-                        #{"min"})]
+(defn action-build [option]
+  (let [data (edn/read-string (slurp "resources/data.edn"))]
+    (doseq [{:keys [id]} (select-images data option)]
+      (println (format "Start build conao3/emacs:%s" id))
+      (run-docker "image" "build"
+                  "-t" (format "conao3/emacs:%s" id)
+                  "-f" (format "Dockerfiles/Dockerfile-%s" id)
+                  "." :dir "..")
+      (println (format "Complete build conao3/emacs:%s" id)))))
 
-    (println (format "Start push %s" "conao3/emacs:alpine-23.4-min"))
-    (println
-     (:out (sh "docker" "push" "conao3/emacs:alpine-26.1-min")))
-    (println (format "Complete build %s" "conao3/emacs:alpine-23.4-min"))))
+(defn action-push [option]
+  (let [data (edn/read-string (slurp "resources/data.edn"))]
+    (doseq [{:keys [id]} (select-images data option)]
+      (println (format "Start push conao3/emacs:%s" id))
+      (run-docker "push" (format "conao3/emacs:%s" id))
+      (println (format "Complete push conao3/emacs:%s" id)))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 

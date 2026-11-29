@@ -18,9 +18,10 @@ This project provides ready-to-use Docker images for various Emacs versions, mak
 
 ** Image Variants
 
-- *Standard images* (~500MB) - Contains runtime dependencies for running Emacs
-- *Dev images* (~1400MB) - Includes developer tools like [[https://cask.readthedocs.io][Cask]], git, and Python. Emacs source is available at ~/opt/emacs~ for custom builds
-- *Alpine images* (~200MB) - Lightweight images based on [[https://alpinelinux.org][Alpine Linux]]
+Each tag has the form ~<os>-<type>-<version>~, such as ~ubuntu-std-26.2~. The sizes below are the uncompressed sizes of the Emacs 26.2 images.
+
+- *Standard images* (~std~, Ubuntu 440MB, Alpine 240MB) - Emacs with X11 and image support, for console and GUI mode
+- *Minimal images* (~min~, Ubuntu 300MB, Alpine 180MB) - Emacs without X11 and image support, for console mode
 
 * Available Tags
 
@@ -88,11 +89,11 @@ docker run -it --rm -e DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix conao3/emacs:ubu
 
 Pull requests are welcome.
 
-The development workflow:
+The development workflow, with the ~lein~ commands run in the ~clojure~ directory:
 
-1. Modify files in the ~/resources~ directory
-2. Run ~lein run -- gen~ to generate Dockerfiles
-3. Run ~lein run -- build~ to build Docker images
+1. Modify files in the ~clojure/resources~ directory
+2. Run ~lein run -- gen~ to generate the Dockerfiles, README, Makefile and Travis CI configuration
+3. Run ~lein run -- build~ to build all Docker images, or select one like ~lein run -- build --os ubuntu --type std --version 26.2~
 
 * Alternatives
 

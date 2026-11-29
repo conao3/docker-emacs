@@ -43,8 +43,8 @@ all: build
 build: $(TAGS:%=.make/build-%)
 	@:
 
-push: build
-	docker push conao3/po4a:$(TAG)
+push: $(TAGS:%=.make/push-%)
+	@:
 
 ##############################
 
@@ -53,8 +53,6 @@ push: build
 	docker container run -it conao3/emacs:$* emacs --version
 	docker container run -it conao3/emacs:$* emacs --batch --eval "(print emacs-version)"
 	touch $@
-
-# docker tag conao3/emacs: conao3/emacs:
 
 .make/push-alpine-std-26.2: .make/build-alpine-std-26.2
 	docker push conao3/emacs:alpine-std-26.2
