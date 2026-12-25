@@ -48,10 +48,10 @@ push: $(TAGS:%=.make/push-%)
 
 ##############################
 
-.make/build-%: Dockerfiles/Dockerfile-% $(DIRS)
+.make/build-%: Dockerfiles/Dockerfile-% | $(DIRS)
 	docker image build -t conao3/emacs:$* -f $< .
-	docker container run -it conao3/emacs:$* emacs --version
-	docker container run -it conao3/emacs:$* emacs --batch --eval "(print emacs-version)"
+	docker container run --rm conao3/emacs:$* emacs --version
+	docker container run --rm conao3/emacs:$* emacs --batch --eval "(print emacs-version)"
 	touch $@
 
 .make/push-alpine-std-26.2: .make/build-alpine-std-26.2

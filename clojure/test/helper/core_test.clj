@@ -1,5 +1,6 @@
 (ns helper.core-test
   (:require [clojure.edn :as edn]
+            [clojure.java.io :as io]
             [clojure.java.shell :refer [sh]]
             [clojure.string :as string]
             [clojure.test :refer [deftest is]]
@@ -79,3 +80,35 @@
         out (:out (sh "make" "-n" "push" :dir ".."))]
     (is (= (map #(str "docker push conao3/emacs:" %) ids)
            (filter #(string/starts-with? % "docker push") (string/split-lines out))))))
+
+(deftest make-keeps-built-images-up-to-date
+  (let [dir        (.toFile (java.nio.file.Files/createTempDirectory
+                             "docker-emacs" (make-array java.nio.file.attribute.FileAttribute 0)))
+        dockerfile (io/file dir "Dockerfiles/Dockerfile-alpine-std-26.2")
+        stamp      (io/file dir ".make/build-alpine-std-26.2")
+        up-to-date #(:exit (sh "make" "-q" ".make/build-alpine-std-26.2" :dir dir))]
+    (try
+      (doseq [file [dockerfile stamp]]
+        (io/make-parents file)
+        (spit file ""))
+      (io/copy (io/file "../Makefile") (io/file dir "Makefile"))
+      (.setLastModified dockerfile 1000000000000)
+      (.setLastModified stamp 1000000001000)
+      (.setLastModified (.getParentFile stamp) 1000000002000)
+      (is (= 0 (up-to-date)))
+      (.setLastModified dockerfile 1000000003000)
+      (is (= 1 (up-to-date)))
+      (finally
+        (run! io/delete-file (reverse (file-seq dir)))))))
+
+(deftest make-build-runs-without-a-terminal
+  (let [runs (filter #(string/starts-with? % "docker container run")
+                     (string/split-lines (:out (sh "make" "-n" "-B" "build" :dir ".."))))]
+    (is (seq runs))
+    (is (not-any? #(re-find #" (-it|-t|--tty) " %) runs))))
+
+(deftest alpine-dockerfiles-fetch-sources-over-https
+  (doseq [{:keys [id os branch]} (edn/read-string (slurp "resources/data.edn"))
+          :when (= "alpine" os)]
+    (is (string/includes? (slurp (format "../Dockerfiles/Dockerfile-%s" id))
+                          (format "curl -fvLO https://ftp.gnu.org/pub/gnu/emacs/%s.tar.gz" branch)))))

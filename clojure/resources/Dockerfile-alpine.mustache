@@ -55,7 +55,7 @@ RUN apk add alsa-lib-dev
 {{/min}}
 
 WORKDIR /opt
-RUN curl -vLO http://git.savannah.gnu.org/cgit/emacs.git/snapshot/{{branch}}.tar.gz && \
+RUN curl -fvLO https://ftp.gnu.org/pub/gnu/emacs/{{branch}}.tar.gz && \
         tar xvf {{branch}}.tar.gz && \
         mv -v {{branch}} emacs && \
         rm -rf {{branch}}.tar.gz
