@@ -1,0 +1,37 @@
+name: Generator CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  generator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: clojure
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeLaGuardo/setup-clojure@13.4
+        with:
+          lein: '2.11.2'
+      - name: Run Clojure tests
+        run: lein test
+      - name: Verify generated Dockerfiles and Makefile
+        run: |
+          tmp=$(mktemp -d)
+          mkdir "$tmp/Dockerfiles" "$tmp/clojure"
+          cp -R project.clj src resources "$tmp/clojure/"
+          (cd "$tmp/clojure" && lein run -- gen)
+          diff -ru ../Dockerfiles "$tmp/Dockerfiles"
+          diff -u ../Makefile "$tmp/Makefile"
